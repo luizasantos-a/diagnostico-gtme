@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico GTM · GTM Engineer · SCIENT</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --primary:       #0030E8;
+  --primary-light: #A0B0E8;
+  --primary-soft:  #EEF1FB;
+  --dark-1:        #111111;
+  --dark-2:        #282828;
+  --dark-3:        #303030;
+  --dark-5:        #585858;
+  --accent:        #40E0A8;
+  --divider:       #E6E6E6;
+  --bg:            #F7F8FC;
+  --rv-bg:         #EEF1FB;  --rv-color: #0030E8;
+  --bz-bg:         #FFF3E0;  --bz-color: #E65100;
+  --eg-bg:         #F3E5F5;  --eg-color: #6A1B9A;
+}
+
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--bg);
+  color: var(--dark-1);
+  min-height: 100vh;
+  padding: 44px 20px 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── WELCOME SCREEN ── */
+.welcome-screen {
+  position: fixed; inset: 0;
+  background: var(--dark-3);
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  padding: 40px 24px;
+  z-index: 100;
+  animation: none;
+}
+.welcome-screen.hidden {
+  display: none;
+}
+.welcome-inner {
+  width: 100%; max-width: 520px;
+}
+.welcome-wordmark {
+  font-weight: 600; font-size: 13px; letter-spacing: .14em;
+  color: var(--accent); margin-bottom: 40px;
+}
+.welcome-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--primary-light);
+  margin-bottom: 14px;
+}
+.welcome-h {
+  font-size: 28px; font-weight: 300; color: #fff;
+  line-height: 1.3; margin-bottom: 20px;
+}
+.welcome-h strong { font-weight: 600; }
+.welcome-body {
+  font-size: 13px; color: rgba(255,255,255,.65);
+  line-height: 1.8; margin-bottom: 32px;
+  border-left: 2px solid var(--primary);
+  padding-left: 16px;
+}
+.welcome-body b { color: rgba(255,255,255,.9); font-weight: 500; }
+.welcome-bullets {
+  list-style: none; margin-bottom: 36px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.welcome-bullets li {
+  font-size: 12px; color: rgba(255,255,255,.6);
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.welcome-bullets li::before {
+  content: '—'; color: var(--primary-light); flex-shrink: 0;
+}
+.welcome-cta {
+  padding: 13px 32px; background: var(--primary);
+  font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 700;
+  letter-spacing: .06em; color: #fff; border: none; cursor: pointer;
+  transition: background .12s;
+}
+.welcome-cta:hover { background: #0026C0; }
+.welcome-footer {
+  margin-top: 40px; font-size: 10px; color: rgba(255,255,255,.3);
+  letter-spacing: .06em;
+}
+
+/* ── TEXT INPUTS ── */
+.field-group { margin-bottom: 22px; }
+.field-label {
+  font-size: 10px; font-weight: 700; letter-spacing: .1em;
+  text-transform: uppercase; color: var(--dark-5); margin-bottom: 6px;
+  display: block;
+}
+.field-input {
+  width: 100%; padding: 11px 14px;
+  border: 1px solid var(--divider); background: #fff;
+  font-family: 'Sora', sans-serif; font-size: 13px; color: var(--dark-1);
+  outline: none; transition: border-color .12s;
+}
+.field-input:focus { border-color: var(--primary); }
+.field-input::placeholder { color: #BABABA; }
+
+/* ── TOPO ── */
+.topbar {
+  width: 100%; max-width: 600px;
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 24px;
+}
+.wordmark { font-weight: 600; font-size: 13px; letter-spacing: .12em; color: var(--dark-1); }
+.step-pill {
+  font-size: 10px; font-weight: 600; color: var(--dark-5);
+  background: #fff; border: 1px solid var(--divider);
+  padding: 4px 12px; letter-spacing: .04em;
+}
+.step-pill b { color: var(--primary); }
+
+/* ── PROGRESS ── */
+.progress-track {
+  width: 100%; max-width: 600px;
+  height: 2px; background: var(--divider); margin-bottom: 32px;
+}
+.progress-fill {
+  height: 100%; background: var(--primary);
+  transition: width .4s cubic-bezier(.4,0,.2,1);
+}
+
+/* ── SECTION LABELS ── */
+.section-label {
+  width: 100%; max-width: 600px;
+  font-size: 9px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--primary);
+  margin-bottom: 10px; display: none;
+}
+.section-label.visible { display: block; }
+
+/* ── CARD ── */
+.card {
+  display: none;
+  width: 100%; max-width: 600px;
+  background: #fff; border: 1px solid var(--divider);
+  padding: 32px 36px 28px;
+  animation: rise .28s ease both;
+}
+.card.active { display: block; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── PERGUNTA ── */
+.q-num {
+  font-size: 10px; font-weight: 600; color: var(--primary);
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: 7px;
+}
+.q-text {
+  font-size: 18px; font-weight: 400; color: var(--dark-1);
+  line-height: 1.35; margin-bottom: 6px;
+}
+.q-why {
+  font-size: 11px; color: var(--dark-5); line-height: 1.6;
+  padding-left: 10px; border-left: 2px solid var(--divider);
+  margin-bottom: 22px;
+}
+
+/* ── OPÇÕES (radio) ── */
+.opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 26px; }
+.opt {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; border: 1px solid var(--divider);
+  cursor: pointer; user-select: none;
+  transition: border-color .12s, background .12s;
+}
+.opt:hover            { border-color: var(--primary-light); background: #F0F3FD; }
+.opt.selected         { border-color: var(--primary); background: var(--primary-soft); }
+.opt-radio {
+  width: 17px; height: 17px; flex-shrink: 0;
+  border: 1.5px solid var(--divider); border-radius: 50%;
+  margin-top: 2px; display: flex; align-items: center; justify-content: center;
+  transition: border-color .12s, background .12s;
+}
+.opt.selected .opt-radio { border-color: var(--primary); background: var(--primary); }
+.opt.selected .opt-radio::after {
+  content: ''; width: 5px; height: 5px; background: #fff; border-radius: 50%;
+}
+.opt-label { font-size: 13px; color: var(--dark-1); line-height: 1.5; }
+.opt-sub   { font-size: 11px; color: var(--dark-5); margin-top: 2px; }
+
+/* ── AUTOAVALIAÇÃO (5 pilares) ── */
+.pilar-list { margin-bottom: 26px; display: flex; flex-direction: column; gap: 16px; }
+.pilar-row {
+  border: 1px solid var(--divider); padding: 14px 16px;
+  transition: border-color .12s;
+}
+.pilar-row.filled { border-color: var(--primary-light); }
+.pilar-header { margin-bottom: 8px; }
+.pilar-name { font-size: 13px; font-weight: 600; color: var(--dark-1); }
+.pilar-desc { font-size: 11px; color: var(--dark-5); margin-top: 2px; }
+.scale-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+.scl {
+  flex: 1; min-width: 60px;
+  padding: 7px 8px; border: 1px solid var(--divider);
+  background: transparent; font-family: 'Sora', sans-serif;
+  font-size: 10px; font-weight: 600; color: var(--dark-5);
+  cursor: pointer; letter-spacing: .03em;
+  transition: all .12s;
+}
+.scl:hover { border-color: var(--primary-light); color: var(--primary); }
+.scl.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+/* ── BOTÕES ── */
+.btn-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.btn-back {
+  padding: 10px 20px; font-family: 'Sora', sans-serif;
+  font-size: 11px; font-weight: 500; color: var(--dark-5);
+  background: transparent; border: 1px solid var(--divider); cursor: pointer;
+  transition: color .12s, border-color .12s;
+}
+.btn-back:hover { color: var(--dark-1); border-color: var(--dark-5); }
+.btn-next {
+  padding: 10px 26px; font-family: 'Sora', sans-serif;
+  font-size: 11px; font-weight: 700; letter-spacing: .04em;
+  color: #fff; background: var(--primary); border: none; cursor: pointer;
+  transition: background .12s, opacity .12s;
+}
+.btn-next:disabled { opacity: .3; cursor: not-allowed; }
+.btn-next:not(:disabled):hover { background: #0026C0; }
+
+/* ─────────────────────────────────────────────────
+   TELA FINAL
+───────────────────────────────────────────────── */
+.final-wrap { display: none; width: 100%; max-width: 600px; animation: rise .35s ease both; }
+.final-wrap.active { display: block; }
+
+/* Hero */
+.final-hero {
+  background: var(--dark-3); padding: 36px 36px 28px;
+}
+.final-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+}
+.final-h { font-size: 22px; font-weight: 300; color: #fff; line-height: 1.3; margin-bottom: 8px; }
+.final-h strong { font-weight: 600; }
+.final-sub { font-size: 11px; color: rgba(255,255,255,.5); line-height: 1.7; }
+
+.final-body { background: #fff; border: 1px solid var(--divider); border-top: none; padding: 32px 36px; }
+
+/* Seção título */
+.sec-title {
+  font-size: 9px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--dark-5);
+  display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+}
+.sec-title::after { content: ''; flex: 1; height: 1px; background: var(--divider); }
+
+/* ── RADAR ── */
+.radar-wrap {
+  display: flex; flex-direction: column; align-items: center;
+  margin-bottom: 32px;
+}
+#radar-svg { width: 100%; max-width: 360px; height: auto; }
+
+/* ── DIAGNÓSTICO 3 colunas ── */
+.diag-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+@media (max-width: 500px) {
+  .diag-grid { grid-template-columns: 1fr; }
+}
+.diag-card {
+  border: 1px solid var(--divider); padding: 16px 14px;
+}
+.diag-card-title {
+  font-size: 9px; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.diag-card.forte  .diag-card-title { color: #1B8A5A; }
+.diag-card.gap    .diag-card-title { color: #C0392B; }
+.diag-card.foco   .diag-card-title { color: var(--primary); }
+
+.diag-item {
+  font-size: 11px; color: var(--dark-1); line-height: 1.5;
+  padding-left: 10px; position: relative; margin-bottom: 7px;
+}
+.diag-item::before {
+  content: ''; position: absolute; left: 0; top: 6px;
+  width: 4px; height: 4px; border-radius: 50%;
+}
+.diag-card.forte .diag-item::before { background: #1B8A5A; }
+.diag-card.gap   .diag-item::before { background: #C0392B; }
+.diag-card.foco  .diag-item::before { background: var(--primary); }
+
+/* ── TRILHA ── */
+.sprint-block { margin-bottom: 20px; }
+.sprint-title {
+  font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--dark-5); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sprint-title::after { content: ''; flex: 1; height: 1px; background: var(--divider); }
+
+.aula-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 11px 13px; border: 1px solid var(--divider);
+  margin-bottom: 6px;
+}
+.aula-item.high { border-color: var(--primary-light); background: var(--primary-soft); }
+
+.d-pilar {
+  font-size: 9px; font-weight: 700; letter-spacing: .08em;
+  text-transform: uppercase; padding: 2px 7px; flex-shrink: 0; margin-top: 2px;
+}
+.d-rv { background: var(--rv-bg); color: var(--rv-color); }
+.d-bz { background: var(--bz-bg); color: var(--bz-color); }
+.d-eg { background: var(--eg-bg); color: var(--eg-color); }
+.d-na { background: var(--bg); color: var(--dark-5); border: 1px solid var(--divider); }
+
+.aula-title { font-size: 12px; font-weight: 600; color: var(--dark-1); line-height: 1.4; }
+.aula-why   { font-size: 11px; color: var(--dark-5); margin-top: 2px; line-height: 1.5; }
+.high-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--primary); background: var(--primary-soft);
+  padding: 1px 6px; margin-left: 6px; vertical-align: middle;
+}
+
+.final-cta {
+  display: inline-block; margin-top: 24px;
+  padding: 12px 28px; background: var(--accent); color: var(--dark-1);
+  font-family: 'Sora', sans-serif; font-size: 11px; font-weight: 700;
+  letter-spacing: .05em; cursor: pointer; border: none; transition: opacity .12s;
+  text-decoration: none;
+}
+.final-cta:hover { opacity: .85; }
+
+/* ── PERFIL BADGE ── */
+.perfil-badge {
+  display: inline-block;
+  background: var(--primary-soft); border: 1px solid var(--primary-light);
+  padding: 6px 14px; margin-top: 16px;
+  font-size: 11px; font-weight: 600; color: var(--primary);
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     TELA DE BOAS-VINDAS
+══════════════════════════════════════ -->
+<div class="welcome-screen" id="welcome">
+  <div class="welcome-inner">
+    <div class="welcome-wordmark">SCIENT*</div>
+    <div class="welcome-tag">GTM Engineer · Cohort 3</div>
+    <h1 class="welcome-h">Bem-vindo(a) à<br><strong>Formação de Engenharia de GTM.</strong></h1>
+    <p class="welcome-body">
+      Antes de começar, precisamos entender <b>quem você é e onde você está</b> na sua jornada de GTM. Suas respostas são usadas para <b>personalizar a trilha de aulas</b> que você vai percorrer — e para que a formação evolua com base na realidade de quem está dentro dela.
+    </p>
+    <ul class="welcome-bullets">
+      <li>Leva menos de 4 minutos para responder</li>
+      <li>Ao final, você recebe um diagnóstico GTM com pontos fortes, gaps e onde focar</li>
+      <li>A trilha de aulas é sugerida com base no seu perfil e nível em cada pilar</li>
+      <li>Suas respostas ajudam a calibrar o conteúdo das próximas masterclasses</li>
+    </ul>
+    <button class="welcome-cta" onclick="startForm()">Começar diagnóstico →</button>
+    <div class="welcome-footer">Diagnóstico GTM · Metodologia SCIENT · Scientific AI Native GTM</div>
+  </div>
+</div>
+
+<!-- TOPBAR + PROGRESS (hidden until welcome is dismissed) -->
+<div id="form-shell" style="display:none; width:100%; display:none; flex-direction:column; align-items:center;">
+
+<div class="topbar">
+  <div class="wordmark">SCIENT*</div>
+  <div class="step-pill"><b id="curr">1</b> / 9</div>
+</div>
+<div class="progress-track">
+  <div class="progress-fill" id="prog" style="width:0%"></div>
+</div>
+<div class="section-label" id="sec-label"></div>
+
+<!-- ══════════════════════════════════════
+     S0 — IDENTIFICAÇÃO
+══════════════════════════════════════ -->
+<div class="card active" id="s0">
+  <div class="q-num">Identificação</div>
+  <div class="q-text">Como você se chama e onde trabalha?</div>
+  <div class="q-why">Essas informações vinculam seu diagnóstico ao seu perfil na turma e ajudam o time a entrar em contato caso necessário.</div>
+
+  <div class="field-group" style="margin-top:20px;">
+    <label class="field-label" for="field-nome">Seu nome completo</label>
+    <input class="field-input" id="field-nome" type="text" placeholder="Ex: Maria Silva" oninput="checkIdentificacao()">
+  </div>
+  <div class="field-group">
+    <label class="field-label" for="field-empresa">Empresa onde trabalha atualmente</label>
+    <input class="field-input" id="field-empresa" type="text" placeholder="Ex: Acme Tecnologia" oninput="checkIdentificacao()">
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-next" id="n0" disabled onclick="go(0,1)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BLOCO 1 — PERFIL
+══════════════════════════════════════ -->
+
+<!-- S1 — PAPEL -->
+<div class="card" id="s1">
+  <div class="q-num">Pergunta 01 · Perfil</div>
+  <div class="q-text">Qual é o seu papel na empresa onde você atua hoje?</div>
+  <div class="q-why">Define como vamos conectar o conteúdo ao seu contexto e como o time vai te apoiar ao longo da formação.</div>
+  <div class="opts" id="o1">
+    <div class="opt" data-val="Founder / Sócio">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Founder / Sócio</div><div class="opt-sub">Sou dono ou co-fundador do negócio</div></div>
+    </div>
+    <div class="opt" data-val="Liderança">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Liderança — diretor, VP ou C-level</div><div class="opt-sub">Autonomia estratégica e acesso a orçamento</div></div>
+    </div>
+    <div class="opt" data-val="Gestão">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Gestão — gerente ou coordenador</div><div class="opt-sub">Gerencio time ou processo, reporto para liderança acima</div></div>
+    </div>
+    <div class="opt" data-val="Execução">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Execução — analista ou especialista</div><div class="opt-sub">Opero e entrego com foco técnico ou estratégico</div></div>
+    </div>
+    <div class="opt" data-val="Consultor">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Consultor / Freelancer</div><div class="opt-sub">Atendo múltiplos clientes ou trabalho de forma independente</div></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(1,0)">← Voltar</button>
+    <button class="btn-next" id="n1" disabled onclick="go(1,2)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S2 — ÁREA -->
+<div class="card" id="s2">
+  <div class="q-num">Pergunta 02 · Perfil</div>
+  <div class="q-text">Em qual área você atua hoje?</div>
+  <div class="q-why">Ajuda a calibrar exemplos e linguagem das masterclasses de acordo com a composição da turma.</div>
+  <div class="opts" id="o2">
+    <div class="opt" data-val="RevOps">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">RevOps / Operações de Receita</div><div class="opt-sub">CRM, processos, dados e integração entre funis</div></div>
+    </div>
+    <div class="opt" data-val="Vendas">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Vendas / BizDev</div><div class="opt-sub">Prospecção, negociação, parcerias e fechamento</div></div>
+    </div>
+    <div class="opt" data-val="Marketing">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Marketing / Growth</div><div class="opt-sub">Geração de demanda, performance e brand</div></div>
+    </div>
+    <div class="opt" data-val="Produto">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Produto / Product Engineering</div><div class="opt-sub">Discovery, roadmap, desenvolvimento e entrega</div></div>
+    </div>
+    <div class="opt" data-val="Operações">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Operações / Gestão geral</div><div class="opt-sub">Processos, financeiro, pessoas ou gestão da empresa</div></div>
+    </div>
+    <div class="opt" data-val="Outra">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Outra área</div></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(2,1)">← Voltar</button>
+    <button class="btn-next" id="n2" disabled onclick="go(2,3)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S3 — MATURIDADE GTM -->
+<div class="card" id="s3">
+  <div class="q-num">Pergunta 03 · Contexto</div>
+  <div class="q-text">Como está a operação de receita na empresa onde você trabalha hoje?</div>
+  <div class="q-why">O ponto de partida da empresa define o que você vai poder aplicar imediatamente ao longo da formação.</div>
+  <div class="opts" id="o3">
+    <div class="opt" data-val="zero">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Não existe — estruturando do zero</div><div class="opt-sub">Sem processo, sem ferramentas, sem responsável claro</div></div>
+    </div>
+    <div class="opt" data-val="inicial">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Inicial — algumas ferramentas, sem processo</div><div class="opt-sub">CRM existe, mas a operação ainda é informal</div></div>
+    </div>
+    <div class="opt" data-val="desenvolvimento">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Em desenvolvimento — processo com gaps</div><div class="opt-sub">Temos funil e métricas, mas falta consistência</div></div>
+    </div>
+    <div class="opt" data-val="estruturado">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Estruturado — rodando, quero evoluir</div><div class="opt-sub">A máquina funciona, quero automatizar e escalar com IA</div></div>
+    </div>
+    <div class="opt" data-val="consultor">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Não se aplica — sou freelancer / consultor</div><div class="opt-sub">Aplico nos meus clientes, não em empresa própria</div></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(3,2)">← Voltar</button>
+    <button class="btn-next" id="n3" disabled onclick="go(3,4)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S4 — NÍVEL IA -->
+<div class="card" id="s4">
+  <div class="q-num">Pergunta 04 · Contexto</div>
+  <div class="q-text">Como você descreveria seu uso atual de ferramentas de IA?</div>
+  <div class="q-why">Ajuda a calibrar o ritmo técnico das aulas e antecipar onde a turma vai precisar de mais suporte.</div>
+  <div class="opts" id="o4">
+    <div class="opt" data-val="zero">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Zero — nunca usei IA no trabalho</div><div class="opt-sub">Começo do zero, sem experiência prévia</div></div>
+    </div>
+    <div class="opt" data-val="basico">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Básico — ChatGPT ou Claude para texto</div><div class="opt-sub">Prompts simples, sem automações ou integrações</div></div>
+    </div>
+    <div class="opt" data-val="intermediario">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Intermediário — automações simples (Make, Zapier)</div><div class="opt-sub">Já usei Make, Zapier ou prompts avançados no trabalho</div></div>
+    </div>
+    <div class="opt" data-val="avancado">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Avançado — agentes, n8n ou APIs</div><div class="opt-sub">Construo integrações e automações complexas</div></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(4,3)">← Voltar</button>
+    <button class="btn-next" id="n4" disabled onclick="go(4,5)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BLOCO 2 — AUTOAVALIAÇÃO
+══════════════════════════════════════ -->
+
+<!-- S5 — 5 PILARES -->
+<div class="card" id="s5">
+  <div class="q-num">Pergunta 05 · Autoavaliação</div>
+  <div class="q-text">Avalie seu nível em cada pilar da Metodologia SCIENT.</div>
+  <div class="q-why">Selecione uma opção para cada pilar. Seja honesto — o diagnóstico final é gerado a partir dessas respostas.</div>
+
+  <div class="pilar-list" id="pilar-list">
+
+    <div class="pilar-row" data-pilar="dados">
+      <div class="pilar-header">
+        <div class="pilar-name">Pilar 1 — Arquitetura de Dados de Receita</div>
+        <div class="pilar-desc">Camadas de dados, CRM, warehouse, enriquecimento e unificação</div>
+      </div>
+      <div class="scale-btns">
+        <button class="scl" data-score="0" onclick="setPilar('dados',0,this)">Nenhum</button>
+        <button class="scl" data-score="1" onclick="setPilar('dados',1,this)">Básico</button>
+        <button class="scl" data-score="2" onclick="setPilar('dados',2,this)">Aplicado</button>
+        <button class="scl" data-score="3" onclick="setPilar('dados',3,this)">Domínio</button>
+      </div>
+    </div>
+
+    <div class="pilar-row" data-pilar="metodologia">
+      <div class="pilar-header">
+        <div class="pilar-name">Pilar 2 — Metodologia Unificada de GTM</div>
+        <div class="pilar-desc">Qualificação, handoffs, definição de ICP e funil unificado</div>
+      </div>
+      <div class="scale-btns">
+        <button class="scl" data-score="0" onclick="setPilar('metodologia',0,this)">Nenhum</button>
+        <button class="scl" data-score="1" onclick="setPilar('metodologia',1,this)">Básico</button>
+        <button class="scl" data-score="2" onclick="setPilar('metodologia',2,this)">Aplicado</button>
+        <button class="scl" data-score="3" onclick="setPilar('metodologia',3,this)">Domínio</button>
+      </div>
+    </div>
+
+    <div class="pilar-row" data-pilar="processos">
+      <div class="pilar-header">
+        <div class="pilar-name">Pilar 3 — Fluxos e Documentação</div>
+        <div class="pilar-desc">Documentação de processos, playbooks e fluxos de trabalho organizados</div>
+      </div>
+      <div class="scale-btns">
+        <button class="scl" data-score="0" onclick="setPilar('processos',0,this)">Nenhum</button>
+        <button class="scl" data-score="1" onclick="setPilar('processos',1,this)">Básico</button>
+        <button class="scl" data-score="2" onclick="setPilar('processos',2,this)">Aplicado</button>
+        <button class="scl" data-score="3" onclick="setPilar('processos',3,this)">Domínio</button>
+      </div>
+    </div>
+
+    <div class="pilar-row" data-pilar="sistemas">
+      <div class="pilar-header">
+        <div class="pilar-name">Pilar 4 — Stack e Sistemas</div>
+        <div class="pilar-desc">CRM, integrações entre ferramentas, originação de dados e automações de stack</div>
+      </div>
+      <div class="scale-btns">
+        <button class="scl" data-score="0" onclick="setPilar('sistemas',0,this)">Nenhum</button>
+        <button class="scl" data-score="1" onclick="setPilar('sistemas',1,this)">Básico</button>
+        <button class="scl" data-score="2" onclick="setPilar('sistemas',2,this)">Aplicado</button>
+        <button class="scl" data-score="3" onclick="setPilar('sistemas',3,this)">Domínio</button>
+      </div>
+    </div>
+
+    <div class="pilar-row" data-pilar="ia">
+      <div class="pilar-header">
+        <div class="pilar-name">Pilar 5 — IA Aplicada & Foundational RevOps</div>
+        <div class="pilar-desc">Agentes, copilotos, automações com n8n, scoring e playbooks automatizados</div>
+      </div>
+      <div class="scale-btns">
+        <button class="scl" data-score="0" onclick="setPilar('ia',0,this)">Nenhum</button>
+        <button class="scl" data-score="1" onclick="setPilar('ia',1,this)">Básico</button>
+        <button class="scl" data-score="2" onclick="setPilar('ia',2,this)">Aplicado</button>
+        <button class="scl" data-score="3" onclick="setPilar('ia',3,this)">Domínio</button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(5,4)">← Voltar</button>
+    <button class="btn-next" id="n5" disabled onclick="go(5,6)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BLOCO 3 — SITUACIONAIS
+══════════════════════════════════════ -->
+
+<!-- S6 — SITUACIONAL 1 -->
+<div class="card" id="s6">
+  <div class="q-num">Pergunta 06 · Diagnóstico</div>
+  <div class="q-text">Qual dessas situações mais se parece com um desafio real que você enfrenta hoje?</div>
+  <div class="q-why">Ajuda a identificar onde estão os maiores gaps na sua operação — real, não teórico.</div>
+  <div class="opts" id="o6">
+    <div class="opt" data-val="dados" data-pilar-penalidade="dados">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Não sei de onde vêm meus leads e por que uns convertem e outros não</div><div class="opt-sub">Falta visibilidade e rastreabilidade na operação</div></div>
+    </div>
+    <div class="opt" data-val="metodologia" data-pilar-penalidade="metodologia">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">O time comercial não segue nenhuma metodologia padronizada</div><div class="opt-sub">Cada vendedor faz do seu jeito, sem critério de qualificação</div></div>
+    </div>
+    <div class="opt" data-val="processos" data-pilar-penalidade="processos">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">A operação funciona mas está tudo na cabeça das pessoas</div><div class="opt-sub">Nada está documentado, processo depende de quem está</div></div>
+    </div>
+    <div class="opt" data-val="sistemas" data-pilar-penalidade="sistemas">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Temos dados mas estão espalhados em 10 ferramentas diferentes</div><div class="opt-sub">Ninguém sabe qual número acreditar, cada área tem o seu</div></div>
+    </div>
+    <div class="opt" data-val="ia" data-pilar-penalidade="ia">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Não consigo escalar o que já funciona sem contratar mais gente</div><div class="opt-sub">A operação é manual, precisa de mais pessoas para crescer</div></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(6,5)">← Voltar</button>
+    <button class="btn-next" id="n6" disabled onclick="go(6,7)">Continuar →</button>
+  </div>
+</div>
+
+<!-- S7 — SITUACIONAL 2 -->
+<div class="card" id="s7">
+  <div class="q-num">Pergunta 07 · Diagnóstico</div>
+  <div class="q-text">A liderança pede o ROI da operação de GTM do último trimestre. Qual é sua primeira ação?</div>
+  <div class="q-why">Revela como você pensa sobre dados e operação — mais do que o que você sabe, mostra como você age.</div>
+  <div class="opts" id="o7">
+    <div class="opt" data-val="dados">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Verifico primeiro se os dados coletados são confiáveis</div><div class="opt-sub">Sem dado limpo, qualquer análise vai estar errada</div></div>
+    </div>
+    <div class="opt" data-val="metodologia">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Defino as métricas-chave antes de coletar qualquer dado</div><div class="opt-sub">ROI depende do que foi acordado como resultado esperado</div></div>
+    </div>
+    <div class="opt" data-val="processos">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Mapeio o processo de onde cada número foi gerado</div><div class="opt-sub">Preciso entender o fluxo para saber o que faz sentido medir</div></div>
+    </div>
+    <div class="opt" data-val="sistemas">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Exporto os dados do CRM e consolido numa planilha</div><div class="opt-sub">Que é onde os dados mais confiáveis estão registrados</div></div>
+    </div>
+    <div class="opt" data-val="ia">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Crio um dashboard automatizado com as métricas de receita</div><div class="opt-sub">O ideal é que isso já exista e seja atualizado em tempo real</div></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(7,6)">← Voltar</button>
+    <button class="btn-next" id="n7" disabled onclick="go(7,8)">Continuar →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BLOCO 4 — EXPECTATIVA
+══════════════════════════════════════ -->
+
+<!-- S8 — EXPECTATIVA -->
+<div class="card" id="s8">
+  <div class="q-num">Pergunta 08 · Objetivo</div>
+  <div class="q-text">O que você mais quer conquistar com essa formação?</div>
+  <div class="q-why">Suas respostas ajudam a calibrar o conteúdo das primeiras masterclasses com base na composição real da turma.</div>
+  <div class="opts" id="o8">
+    <div class="opt" data-val="estruturar">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Estruturar a operação de receita da minha empresa</div><div class="opt-sub">Sair com processo, ferramentas e time alinhados</div></div>
+    </div>
+    <div class="opt" data-val="escalar">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Automatizar e escalar com IA uma operação que já existe</div><div class="opt-sub">A máquina funciona, precisa ganhar velocidade com agentes</div></div>
+    </div>
+    <div class="opt" data-val="servico">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Oferecer GTM Engineering como serviço para clientes</div><div class="opt-sub">Montar esse serviço na minha consultoria ou agência</div></div>
+    </div>
+    <div class="opt" data-val="ia-pratica">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Dominar IA aplicada a GTM na prática</div><div class="opt-sub">Sair usando as ferramentas certas — n8n, agentes, automações</div></div>
+    </div>
+    <div class="opt" data-val="carreira">
+      <div class="opt-radio"></div>
+      <div><div class="opt-label">Me reposicionar como profissional de RevOps / GTM</div><div class="opt-sub">Usar a certificação para abrir novas oportunidades de carreira</div></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-back" onclick="go(8,7)">← Voltar</button>
+    <button class="btn-next" id="n8" disabled onclick="finalizar()">Ver meu diagnóstico →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TELA FINAL — DIAGNÓSTICO
+══════════════════════════════════════ -->
+<div class="final-wrap" id="final">
+
+  <!-- HERO -->
+  <div class="final-hero">
+    <div class="final-tag" id="final-tag">✓ Diagnóstico GTM · SCIENT</div>
+    <h2 class="final-h" id="final-h">Aqui está o seu<br><strong>Diagnóstico GTM.</strong></h2>
+    <p class="final-sub" id="final-sub">Com base nas suas respostas, mapeamos seu nível em cada pilar da Metodologia SCIENT e geramos uma trilha personalizada para você.</p>
+    <div class="perfil-badge" id="perfil-badge"></div>
+  </div>
+
+  <div class="final-body">
+
+    <!-- RADAR -->
+    <div class="sec-title">Radar de Maturidade GTM</div>
+    <div class="radar-wrap">
+      <svg id="radar-svg" viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <!-- DIAGNÓSTICO -->
+    <div class="sec-title">Diagnóstico por Pilar</div>
+    <div class="diag-grid">
+      <div class="diag-card forte">
+        <div class="diag-card-title">💪 Pontos Fortes</div>
+        <div id="diag-forte"></div>
+      </div>
+      <div class="diag-card gap">
+        <div class="diag-card-title">⚠️ Gaps Críticos</div>
+        <div id="diag-gap"></div>
+      </div>
+      <div class="diag-card foco">
+        <div class="diag-card-title">🎯 Onde Focar</div>
+        <div id="diag-foco"></div>
+      </div>
+    </div>
+
+    <!-- TRILHA -->
+    <div class="sec-title">Trilha Sugerida</div>
+    <div id="trilha-container"></div>
+
+    <a class="final-cta" href="https://chat.whatsapp.com/GPkhy2LOkzNFbogn24Lvys" target="_blank">Entrar na Comunidade →</a>
+  </div>
+</div>
+
+</div><!-- /form-shell -->
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script>
+// ── STATE ──────────────────────────────────────────────────
+const R = {1:null, 2:null, 3:null, 4:null, 5:null, 6:null, 7:null, 8:null};
+const PILARES_SCORE = { dados:0, metodologia:0, processos:0, sistemas:0, ia:0 };
+const PILARES_FILLED = { dados:false, metodologia:false, processos:false, sistemas:false, ia:false };
+const TOTAL_STEPS = 9; // 0=identificação + 8 perguntas
+
+const PILAR_NAMES = {
+  dados:       'Arquitetura de Dados',
+  metodologia: 'Metodologia GTM',
+  processos:   'Fluxos e Processos',
+  sistemas:    'Stack e Sistemas',
+  ia:          'IA & RevOps'
+};
+
+// ── WELCOME ────────────────────────────────────────────────
+function startForm() {
+  document.getElementById('welcome').classList.add('hidden');
+  const shell = document.getElementById('form-shell');
+  shell.style.display = 'flex';
+  shell.style.flexDirection = 'column';
+  shell.style.alignItems = 'center';
+  shell.style.width = '100%';
+  // update pill
+  document.getElementById('curr').textContent = '1';
+  document.getElementById('prog').style.width = '0%';
+}
+
+// ── IDENTIFICAÇÃO ──────────────────────────────────────────
+function checkIdentificacao() {
+  const nome    = document.getElementById('field-nome').value.trim();
+  const empresa = document.getElementById('field-empresa').value.trim();
+  document.getElementById('n0').disabled = !(nome && empresa);
+}
+
+// ── NAVEGAÇÃO ──────────────────────────────────────────────
+function go(from, to) {
+  document.getElementById('s'+from).classList.remove('active');
+  document.getElementById('s'+to).classList.add('active');
+  // step 0 = identificação, steps 1-8 = perguntas; pill shows 1-9
+  const displayStep = to + 1; // 0→1, 1→2, …, 8→9
+  const pct = (to / TOTAL_STEPS) * 100;
+  document.getElementById('prog').style.width = pct+'%';
+  document.getElementById('curr').textContent = displayStep;
+
+  const labels = {
+    0:'Identificação',
+    1:'Bloco 1 · Perfil', 2:'Bloco 1 · Perfil',
+    3:'Bloco 1 · Contexto', 4:'Bloco 1 · Contexto',
+    5:'Bloco 2 · Autoavaliação',
+    6:'Bloco 3 · Situacional', 7:'Bloco 3 · Situacional',
+    8:'Bloco 4 · Objetivo'
+  };
+  const lbl = document.getElementById('sec-label');
+  lbl.textContent = labels[to] || '';
+  lbl.classList.add('visible');
+
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// ── SELEÇÃO (radio) ────────────────────────────────────────
+[1,2,3,4,6,7,8].forEach(s => {
+  const grp = document.getElementById('o'+s);
+  if (!grp) return;
+  grp.querySelectorAll('.opt').forEach(o => {
+    o.addEventListener('click', () => {
+      grp.querySelectorAll('.opt').forEach(x => x.classList.remove('selected'));
+      o.classList.add('selected');
+      R[s] = o.dataset.val;
+      const btn = document.getElementById('n'+s);
+      if (btn) btn.disabled = false;
+    });
+  });
+});
+
+// ── AUTOAVALIAÇÃO (pilares) ────────────────────────────────
+function setPilar(pilar, score, btn) {
+  PILARES_SCORE[pilar] = score;
+  PILARES_FILLED[pilar] = true;
+
+  // visual
+  const row = btn.closest('.pilar-row');
+  row.querySelectorAll('.scl').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  row.classList.add('filled');
+
+  // habilita próximo se todos preenchidos
+  const allFilled = Object.values(PILARES_FILLED).every(v => v);
+  document.getElementById('n5').disabled = !allFilled;
+}
+
+// ── RADAR SVG ─────────────────────────────────────────────
+function drawRadar(scores) {
+  // scores: array [dados, metodologia, processos, sistemas, ia] — valores 0-3
+  const svg = document.getElementById('radar-svg');
+  const cx = 200, cy = 185, maxR = 120;
+  const levels = 3;
+  const labels = ['Dados','Metodologia','Processos','Sistemas','IA & RevOps'];
+  const n = 5;
+
+  // Calcula vértice
+  function vertex(i, r) {
+    const a = (Math.PI * 2 * i / n) - Math.PI / 2;
+    return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) };
+  }
+
+  let html = '';
+
+  // grades
+  for (let l = 1; l <= levels; l++) {
+    const r = (l / levels) * maxR;
+    const pts = [];
+    for (let i = 0; i < n; i++) { const v = vertex(i, r); pts.push(`${v.x},${v.y}`); }
+    const isMax = l === levels;
+    html += `<polygon points="${pts.join(' ')}" fill="none" stroke="${isMax ? '#A0B0E8' : '#E6E6E6'}" stroke-width="${isMax ? 1.5 : 1}"/>`;
+  }
+
+  // eixos
+  for (let i = 0; i < n; i++) {
+    const v = vertex(i, maxR);
+    html += `<line x1="${cx}" y1="${cy}" x2="${v.x}" y2="${v.y}" stroke="#E6E6E6" stroke-width="1"/>`;
+  }
+
+  // polígono dos dados
+  const dataPts = scores.map((s,i) => { const v = vertex(i, (s/3) * maxR); return `${v.x},${v.y}`; });
+  html += `<polygon points="${dataPts.join(' ')}" fill="#0030E8" fill-opacity="0.15" stroke="#0030E8" stroke-width="2"/>`;
+
+  // pontos
+  scores.forEach((s, i) => {
+    const v = vertex(i, (s/3) * maxR);
+    html += `<circle cx="${v.x}" cy="${v.y}" r="4" fill="#0030E8"/>`;
+  });
+
+  // labels
+  const labelOffset = maxR + 24;
+  for (let i = 0; i < n; i++) {
+    const v = vertex(i, labelOffset);
+    const score = scores[i];
+    const scoreLabel = ['Nenhum','Básico','Aplicado','Domínio'][score];
+    const anchorX = v.x < cx - 5 ? 'end' : v.x > cx + 5 ? 'start' : 'middle';
+
+    html += `<text x="${v.x}" y="${v.y - 4}" text-anchor="${anchorX}" font-family="Sora,sans-serif" font-size="10" font-weight="600" fill="#111">${labels[i]}</text>`;
+    html += `<text x="${v.x}" y="${v.y + 9}" text-anchor="${anchorX}" font-family="Sora,sans-serif" font-size="9" fill="#0030E8">${scoreLabel}</text>`;
+  }
+
+  // rótulo níveis
+  for (let l = 1; l <= levels; l++) {
+    const v = vertex(0, (l/levels)*maxR);
+    const lbs = ['','','Básico','','Domínio'];
+    if (l === 1 || l === 3) {
+      html += `<text x="${v.x + 4}" y="${v.y}" font-family="Sora,sans-serif" font-size="8" fill="#585858">${['','Básico','Avançado'][l-1]||''}</text>`;
+    }
+  }
+
+  svg.innerHTML = html;
+}
+
+// ── PERFIL GTM ─────────────────────────────────────────────
+function getPerfilType(scores, papel, area) {
+  const avg = scores.reduce((a,b)=>a+b,0) / scores.length;
+  const maxScore = Math.max(...scores);
+  const maxIdx = scores.indexOf(maxScore);
+  const minScore = Math.min(...scores);
+  const allLow = avg < 1;
+  const allHigh = avg >= 2;
+
+  if (allLow) return { label: 'Construtor GTM', desc: 'Você está começando a jornada do zero. A formação vai entregar a base completa — dados, metodologia, sistemas e IA — de forma sequencial e aplicada.' };
+  if (scores[4] >= 2 && scores[0] >= 2) return { label: 'Engenheiro de Receita', desc: 'Forte em dados e IA. Seu desafio é integrar essa capacidade técnica a uma metodologia e documentação que escale para o time.' };
+  if (scores[1] >= 2 && scores[2] >= 2) return { label: 'Arquiteto de GTM', desc: 'Você domina metodologia e processos. O próximo nível é instrumentalizar essas estruturas com dados confiáveis e automações inteligentes.' };
+  if (scores[3] >= 2 && scores[4] >= 2) return { label: 'Especialista de Stack', desc: 'Forte em ferramentas e IA, mas pode estar construindo em cima de uma base metodológica frágil. A formação vai solidificar o que está por trás das ferramentas.' };
+  if (papel === 'Consultor') return { label: 'GTM as a Service', desc: 'Seu objetivo é entregar essa capacidade para clientes. A formação vai construir o serviço — da metodologia ao stack — que você pode replicar em cada conta.' };
+  return { label: 'GTM em Desenvolvimento', desc: 'Você tem bases em algumas áreas e gaps em outras. A formação vai fechar esses gaps e criar uma operação coerente e escalável.' };
+}
+
+// ── DIAGNÓSTICO ────────────────────────────────────────────
+function getDiagnostico(scores, scoreKeys, expect, situacional) {
+  const pilarNomes = scoreKeys.map(k => PILAR_NAMES[k]);
+  const sorted = scores.map((s,i) => ({score:s, idx:i, key:scoreKeys[i], name:pilarNomes[i]}))
+                       .sort((a,b) => b.score - a.score);
+
+  // Pontos fortes: pilares com score >= 2
+  const fortes = sorted.filter(p => p.score >= 2);
+  // Gaps: pilares com score <= 1
+  const gaps = sorted.filter(p => p.score <= 1).reverse();
+
+  // Foco: cruza gaps com expectativa e situacional
+  const focoMap = {
+    estruturar:  ['dados','metodologia','processos'],
+    escalar:     ['ia','sistemas','dados'],
+    servico:     ['metodologia','processos','ia'],
+    'ia-pratica':['ia','sistemas','dados'],
+    carreira:    ['metodologia','dados','ia']
+  };
+  const focoKeys = focoMap[expect] || scoreKeys;
+  const foco = gaps.filter(p => focoKeys.includes(p.key)).slice(0,3);
+  const focoFinal = foco.length ? foco : gaps.slice(0,3);
+
+  // Boost de diagnóstico se situacional indica gap declarado
+  const gapDeclarado = situacional;
+
+  const forteHtml = fortes.length
+    ? fortes.slice(0,3).map(p => `<div class="diag-item">${p.name} <span style="font-size:10px;color:#1B8A5A">(${['Nenhum','Básico','Aplicado','Domínio'][p.score]})</span></div>`).join('')
+    : '<div class="diag-item" style="color:var(--dark-5)">Ainda não identificamos fortes — foque em construir a base primeiro.</div>';
+
+  const gapHtml = gaps.length
+    ? gaps.slice(0,3).map(p => `<div class="diag-item">${p.name}<span style="font-size:10px;color:#C0392B"> — ${gapDeclarado===p.key ? 'gap confirmado' : ['crítico','relevante','observado'][Math.min(p.score,2)]}</span></div>`).join('')
+    : '<div class="diag-item" style="color:var(--dark-5)">Nenhum gap crítico identificado.</div>';
+
+  const focoDescMap = {
+    dados:       'Comece pela Arquitetura de Dados — é a base de toda a operação.',
+    metodologia: 'Priorize a Metodologia Unificada antes de qualquer automação.',
+    processos:   'Documente os fluxos antes de escalar — senão a escala amplifica o caos.',
+    sistemas:    'Consolide o stack e una os dados antes de adicionar ferramentas.',
+    ia:          'Foundational RevOps + IA — aqui está seu maior alavancador.'
+  };
+  const focoHtml = focoFinal.length
+    ? focoFinal.map(p => `<div class="diag-item">${focoDescMap[p.key]||p.name}</div>`).join('')
+    : '<div class="diag-item">Aprofunde os pilares com menor domínio no início da formação.</div>';
+
+  return { forteHtml, gapHtml, focoHtml };
+}
+
+// ── TRILHA ─────────────────────────────────────────────────
+// Baseada nas aulas reais do Circle (Cohort 3)
+function getTrilha(scores, scoreKeys, papel, area, matur, nivelIA, expect) {
+  const sc = {};
+  scoreKeys.forEach((k,i) => sc[k] = scores[i]);
+  const low  = k => sc[k] <= 1;
+  const high = k => sc[k] >= 2;
+
+  // ── NIVELAMENTO (sempre para todos) ──
+  const nivelamento = [
+    { titulo:'Nivelamento 01 — RevOps IA Native Principles',
+      motivo:'Fundação de toda a formação. Estabelece o vocabulário e os princípios que guiam todos os módulos. Comece por aqui antes de qualquer outra aula.', high:true },
+    { titulo:'Nivelamento 02 — BizDev Principles',
+      motivo:'Conecta os princípios de receita à operação de geração de demanda e relacionamento comercial.',
+      high: area === 'Vendas' || area === 'Marketing' || expect === 'estruturar' },
+    { titulo:'Nivelamento 03 — Introdução a Product Engineering',
+      motivo:'Fundamentos de engenharia de produto aplicados ao GTM — essencial para entender o módulo Product e as aulas de stack.',
+      high: area === 'Produto' || nivelIA === 'avancado' || nivelIA === 'intermediario' },
+  ];
+
+  // ── MÓDULO REVOPS (7 aulas) ──
+  const revops = [];
+
+  revops.push({ titulo:'[RevOps 01] Arquitetura de Dados',
+    motivo: low('dados') || matur === 'zero' || matur === 'inicial'
+      ? 'Gap em dados identificado. Essa aula entrega o blueprint completo das camadas de receita — a base de tudo que vem depois.'
+      : 'Blueprint das camadas de dados de receita. Revisitar mesmo quem já tem estrutura — o Sprint parte daqui.',
+    high: low('dados') || matur === 'zero' || matur === 'inicial' });
+
+  revops.push({ titulo:'[RevOps 02] CRM, Dados Coletados, Unificados e Enriquecidos',
+    motivo: low('sistemas') || low('dados')
+      ? 'Gap em sistemas/dados confirmado. Operacionalização da Camada 1 — como estruturar e enriquecer dados no CRM.'
+      : 'Camada 1 na prática — estruturação e enriquecimento de dados no CRM.',
+    high: low('dados') || low('sistemas') });
+
+  if (low('metodologia') || matur === 'zero' || matur === 'inicial') {
+    revops.push({ titulo:'[RevOps 03] Unificação de Metodologia',
+      motivo:'Gap em metodologia identificado. Essa aula define como alinhar linguagem e processo entre todas as áreas de GTM.', high:true });
+    revops.push({ titulo:'[RevOps 04] ICP & Clusters',
+      motivo:'Segmentação do perfil de cliente ideal — base para qualquer estratégia de geração de demanda.', high:true });
+  }
+
+  if (papel === 'Founder / Sócio' || papel === 'Liderança' || expect === 'estruturar' || expect === 'servico') {
+    revops.push({ titulo:'[RevOps 05] GTM Fit por Produto',
+      motivo:'Como definir a arquitetura comercial certa para o seu modelo de produto e mercado — essencial para decisões estratégicas.', high:true });
+    revops.push({ titulo:'[RevOps 06] ROI Framework',
+      motivo:'Como medir e comunicar o retorno da operação de GTM. Fundamental para quem toma ou apresenta decisões de investimento.', high:true });
+  }
+
+  if (area === 'RevOps' || high('dados') || expect === 'escalar') {
+    revops.push({ titulo:'[RevOps 07] Forecast & Capacity',
+      motivo:'Modelagem científica de metas e capacidade comercial. Para quem já tem dados estruturados e quer projetar com precisão.',
+      high: area === 'RevOps' });
+  }
+
+  // garante pelo menos 2 aulas de RevOps
+  if (revops.length < 2) {
+    if (!revops.find(r => r.titulo.includes('03')))
+      revops.push({ titulo:'[RevOps 03] Unificação de Metodologia', motivo:'Define o processo que conecta todas as áreas de GTM em torno de uma linguagem comum.', high:false });
+    if (!revops.find(r => r.titulo.includes('05')))
+      revops.push({ titulo:'[RevOps 05] GTM Fit por Produto', motivo:'Arquitetura comercial alinhada ao modelo de produto — base estratégica do GTM.', high:false });
+  }
+
+  // ── MÓDULO BIZDEV (5 aulas) ──
+  const bizdev = [];
+
+  if (area === 'Vendas' || area === 'Marketing' || expect === 'estruturar' || expect === 'servico' || low('metodologia')) {
+    bizdev.push({ titulo:'[BizDev 01] Fontes de Leads e Contas',
+      motivo:'Como mapear e priorizar as fontes certas de geração de demanda para o seu contexto e mercado.',
+      high: area === 'Vendas' || area === 'Marketing' });
+    bizdev.push({ titulo:'[BizDev 02] Outreach',
+      motivo:'Estrutura de abordagem ativa — como construir sequências que geram resposta e avançam o pipeline.',
+      high: area === 'Vendas' });
+    bizdev.push({ titulo:'[BizDev 03] Nutrição',
+      motivo:'Fluxos de nutrição que preparam o lead para a conversa certa no momento certo.',
+      high: area === 'Marketing' });
+  }
+
+  if (expect === 'escalar' || expect === 'servico' || expect === 'ia-pratica') {
+    bizdev.push({ titulo:'[BizDev 04] LinkedIn BizDev',
+      motivo:'Estratégia de LinkedIn orientada a resultados — geração de pipeline a partir da rede profissional.', high:false });
+    bizdev.push({ titulo:'[BizDev 05] Máquina de Relacionamentos',
+      motivo:'Como construir um sistema de relacionamentos que gera receita de forma consistente e escalável.',
+      high: expect === 'servico' });
+  }
+
+  if (bizdev.length === 0)
+    bizdev.push({ titulo:'[BizDev 01] Fontes de Leads e Contas', motivo:'Ponto de entrada do módulo BizDev — entender de onde vêm os leads e como priorizá-los.', high:false });
+
+  // ── MÓDULO PRODUCT (5 aulas) ──
+  const product = [];
+
+  if (area === 'Produto' || high('ia') || nivelIA === 'avancado' || nivelIA === 'intermediario') {
+    product.push({ titulo:'[Product 01] Metodologia Ágil',
+      motivo:'Como aplicar métodos ágeis ao GTM — ciclos curtos, entrega contínua e adaptação rápida ao mercado.',
+      high: area === 'Produto' });
+    product.push({ titulo:'[Product 02] Product Discovery',
+      motivo:'Técnicas de discovery aplicadas ao GTM — encontrar o que realmente precisa ser construído antes de construir.',
+      high: area === 'Produto' });
+    product.push({ titulo:'[Product 04] Arquitetura da Stack pt1',
+      motivo:'Como montar a stack técnica certa para suportar a operação de GTM — seleção, integração e governança de ferramentas.',
+      high: high('ia') || nivelIA === 'avancado' });
+    product.push({ titulo:'[Product 05] Arquitetura da Stack pt2',
+      motivo:'Continuação — automações, integrações avançadas e como escalar a stack sem criar dívida técnica.',
+      high: high('ia') || nivelIA === 'avancado' });
+  } else {
+    product.push({ titulo:'[Product 03] Product Delivery',
+      motivo:'Como entregar com consistência — processo, cadência e ritmo de execução.', high:false });
+    product.push({ titulo:'[Product 04] Arquitetura da Stack pt1',
+      motivo:'Fundamentos da stack de GTM — entender as ferramentas e como elas se conectam na operação.', high:false });
+  }
+
+  // ── AULAS AO VIVO ──
+  const aoVivo = [
+    { titulo:'Masterclasses — toda segunda-feira às 18h30 (1h30)',
+      motivo:'Aulas ao vivo com conteúdo novo a cada semana. Priorize a presença — as masterclasses aprofundam e contextualizam o conteúdo gravado.', high:true },
+    { titulo:'Office Hours — toda quarta-feira às 18h30 (1h)',
+      motivo:'Espaço para tirar dúvidas, aplicar casos reais e aprofundar conceitos com a turma. Leve suas dúvidas e o que você está construindo.', high:true },
+  ];
+
+  // ── APROFUNDAMENTO (cohorts passados — conteúdo extra) ──
+  const aprofundamento = [];
+
+  if (high('dados') || area === 'RevOps') {
+    aprofundamento.push({ titulo:'[Cohort 1] RevOps 08-09 — Relações Matemáticas + Scientific Forecast',
+      motivo:'Para quem já domina a arquitetura de dados e quer aprofundar modelagem e forecast científico.' });
+    aprofundamento.push({ titulo:'[Cohort 1] RevOps 10-11 — GTM Design Org & Pods + MBR & Action Plans',
+      motivo:'Design organizacional de GTM e rituais de gestão — conteúdo avançado de operações de receita.' });
+    aprofundamento.push({ titulo:'[Cohort 1] RevOps 12-14 — Playbook, ROI Value Prop & GTM Blueprint',
+      motivo:'Documentação avançada e arquitetura completa da operação GTM — excelente para consultores e lideranças.' });
+  }
+
+  if (high('ia') || nivelIA === 'avancado' || expect === 'ia-pratica' || expect === 'escalar') {
+    aprofundamento.push({ titulo:'[Cohort 2] Masterclass — N8N na prática (Henrique Falcão)',
+      motivo:'Aprofundamento em automações complexas com N8N — cases reais e arquiteturas avançadas.' });
+    aprofundamento.push({ titulo:'[Cohort 2] Masterclass — Delivery Agent (Felipe Barreiros)',
+      motivo:'Construção e deploy de agentes de entrega na prática.' });
+    aprofundamento.push({ titulo:'[Cohort 2] Masterclass — OpenClaw (Bruno Okamoto)',
+      motivo:'Infraestrutura de agentes de IA aplicada ao GTM — como construir sistemas multi-agente.' });
+  }
+
+  if (expect === 'servico' || papel === 'Consultor') {
+    aprofundamento.push({ titulo:'[Cohort 1] Masterclass — Juliana Tubino (Partnerships)',
+      motivo:'Estratégia de parcerias e canais — muito relevante para quem quer oferecer GTM Engineering como serviço.' });
+    aprofundamento.push({ titulo:'[Cohort 2] Masterclass — Arquitetura de Operações IA Native',
+      motivo:'Visão completa de como montar uma operação IA-native do zero — ideal para replicar em clientes.' });
+  }
+
+  if (papel === 'Founder / Sócio' || papel === 'Liderança') {
+    aprofundamento.push({ titulo:'[Cohort 1] Masterclass — Edson Rigonatti (Engenharia de Produto)',
+      motivo:'Como pensar produto com mentalidade de engenharia — perspectiva de founder/liderança.' });
+    aprofundamento.push({ titulo:'[Cohort 1] Masterclass — Gustavo Gadotti Pt1 + Pt2',
+      motivo:'Conteúdo estratégico para fundadores e lideranças — visão de mercado e arquitetura de crescimento.' });
+  }
+
+  return { nivelamento, revops, bizdev, product, aoVivo, aprofundamento };
+}
+
+function renderTrilha(trilha) {
+  const tag = {
+    rv: '<span class="d-pilar d-rv">RevOps</span>',
+    bz: '<span class="d-pilar d-bz">BizDev</span>',
+    eg: '<span class="d-pilar d-eg">Product</span>',
+    na: '<span class="d-pilar d-na">Geral</span>',
+    vv: '<span class="d-pilar" style="background:#E8F5E9;color:#2E7D32">Ao Vivo</span>',
+    ex: '<span class="d-pilar d-na">Extra</span>',
+  };
+
+  const secoes = [
+    { label:'Comece Por Aqui — Nivelamento',           itens: trilha.nivelamento, t:'na' },
+    { label:'Trilha Principal — Módulo RevOps',         itens: trilha.revops,      t:'rv' },
+    { label:'Trilha Principal — Módulo BizDev',         itens: trilha.bizdev,      t:'bz' },
+    { label:'Trilha Principal — Módulo Product',        itens: trilha.product,     t:'eg' },
+    { label:'Aulas ao Vivo — Masterclasses & Office Hours', itens: trilha.aoVivo,  t:'vv' },
+  ];
+
+  let html = secoes.map(sec => {
+    if (!sec.itens.length) return '';
+    const rows = sec.itens.map(it => `
+      <div class="aula-item${it.high?' high':''}">
+        ${tag[sec.t]}
+        <div>
+          <div class="aula-title">${it.titulo}${it.high?'<span class="high-tag">Prioridade</span>':''}</div>
+          <div class="aula-why">${it.motivo}</div>
+        </div>
+      </div>`).join('');
+    return `<div class="sprint-block"><div class="sprint-title">${sec.label}</div>${rows}</div>`;
+  }).join('');
+
+  if (trilha.aprofundamento.length) {
+    const note = '<div style="font-size:11px;color:var(--dark-5);margin-bottom:14px;padding:10px 12px;border:1px dashed var(--divider);">Conteúdo dos cohorts anteriores — consulte após consolidar a trilha principal.</div>';
+    const rows = trilha.aprofundamento.map(it => `
+      <div class="aula-item" style="border-style:dashed;opacity:0.85">
+        ${tag['ex']}
+        <div>
+          <div class="aula-title">${it.titulo}</div>
+          <div class="aula-why">${it.motivo}</div>
+        </div>
+      </div>`).join('');
+    html += `<div class="sprint-block"><div class="sprint-title">Para Aprofundamento — Cohorts Anteriores</div>${note}${rows}</div>`;
+  }
+
+  return html;
+}
+
+// ── FINALIZAR ──────────────────────────────────────────────
+function finalizar() {
+  document.getElementById('s8').classList.remove('active');
+  document.getElementById('prog').style.width = '100%';
+  document.getElementById('sec-label').classList.remove('visible');
+
+  const papel    = R[1]||'';
+  const area     = R[2]||'';
+  const matur    = R[3]||'';
+  const nivelIA  = R[4]||'';
+  const situac1  = R[6]||'';
+  const situac2  = R[7]||'';
+  const expect   = R[8]||'';
+
+  // Scores dos pilares
+  const scoreKeys = ['dados','metodologia','processos','sistemas','ia'];
+  // Ajuste leve pelo situacional 1 (gap declarado = -0.5, min 0)
+  const scores = scoreKeys.map(k => {
+    let s = PILARES_SCORE[k];
+    if (situac1 === k && s > 0) s = Math.max(0, s - 0.5);
+    return s;
+  });
+
+  // Radar
+  const radarScores = scores.map(s => Math.round(s));
+  drawRadar(radarScores);
+
+  // Perfil
+  const perfil = getPerfilType(radarScores, papel, area);
+  const nomeAluno = document.getElementById('field-nome').value.trim().split(' ')[0];
+  const empresaAluno = document.getElementById('field-empresa').value.trim();
+  document.getElementById('final-tag').textContent = '✓ Diagnóstico GTM · ' + perfil.label;
+  document.getElementById('final-h').innerHTML = `Olá, <strong>${nomeAluno}.</strong><br>Aqui está o seu <strong>Diagnóstico GTM.</strong>`;
+  document.getElementById('final-sub').textContent = `${empresaAluno ? empresaAluno + ' · ' : ''}${perfil.desc}`;
+  document.getElementById('perfil-badge').textContent = perfil.label;
+
+  // Diagnóstico
+  const diag = getDiagnostico(radarScores, scoreKeys, expect, situac1);
+  document.getElementById('diag-forte').innerHTML = diag.forteHtml;
+  document.getElementById('diag-gap').innerHTML   = diag.gapHtml;
+  document.getElementById('diag-foco').innerHTML  = diag.focoHtml;
+
+  // Trilha
+  const trilha = getTrilha(radarScores, scoreKeys, papel, area, matur, nivelIA, expect);
+  document.getElementById('trilha-container').innerHTML = renderTrilha(trilha);
+
+  document.getElementById('final').classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  // Envio para Google Sheets
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxRJTBec9gB1mpSWmXX2ruj8hrbJa1P3hvZfGlnuAGtzoh03VIr1cLVoRkYPCmuMq956Q/exec';
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      nome:         document.getElementById('field-nome').value.trim(),
+      empresa:      document.getElementById('field-empresa').value.trim(),
+      papel:        papel,
+      area:         area,
+      maturidade:   matur,
+      nivelIA:      nivelIA,
+      gapPrincipal: situac1,
+      expectativa:  expect,
+      scores:       radarScores,
+      perfil:       perfil.label
+    })
+  });
+}
+</script>
+</body>
+</html>
